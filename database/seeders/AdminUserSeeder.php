@@ -15,7 +15,7 @@ class AdminUserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::create([
+        User::forceCreate([
             'nama' => 'Admin FutsalBook',
             'email' => 'admin@futsalbook.test',
             'no_hp' => '081234567890',
