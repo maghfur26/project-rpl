@@ -4,13 +4,21 @@
 /.phpunit.cache
 /.phpunit.result.cache
 /public/build
+/public/fonts-manifest.dev.json
 /public/hot
+/public/storage
 /storage/*.key
 /storage/logs/*.log
+/storage/pail
 /storage/framework/cache/data/*
 /storage/framework/sessions/*
+/storage/framework/sets
 /storage/framework/views/*
 /bootstrap/cache/*.php
+_ide_helper.php
+.phpactor.json
+/auth.json
+*.log
 
 # Rahasia & environment
 .env
@@ -20,12 +28,21 @@
 # Editor & OS
 .idea/
 .vscode/
+/.codex
+/.cursor/
+/.nova
+/.zed
 .DS_Store
+Thumbs.db
 *.swp
 
 # Node
 npm-debug.log
 yarn-error.log
+
+# Homestead
+Homestead.json
+Homestead.yaml
 
 # Superpowers SDD workspace (scratch)
 .superpowers/
