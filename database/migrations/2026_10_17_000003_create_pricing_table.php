@@ -19,6 +19,7 @@ return new class extends Migration
             $table->time('jam_mulai');
             $table->time('jam_selesai');
             $table->unsignedInteger('harga_per_jam');
+            $table->index(['field_id', 'tipe_hari']);
             $table->timestamps();
         });
 

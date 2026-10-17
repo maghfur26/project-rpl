@@ -16,7 +16,7 @@ return new class extends Migration
             $table->id();
             $table->string('kode_booking', 20)->unique();
             $table->foreignId('user_id')->constrained();
-            $table->foreignId('field_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('field_id')->constrained()->restrictOnDelete();
             $table->date('tanggal');
             $table->time('jam_mulai');
             $table->time('jam_selesai');
