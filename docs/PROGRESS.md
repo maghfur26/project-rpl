@@ -3,8 +3,8 @@
 > **File ini adalah penanda kelanjutan kerja.** Baca file ini lebih dulu untuk melanjutkan proses dari titik terakhir.
 > Sumber detail: `docs/PRD.md` (8 halaman) dan `docs/SRS.md` (13 halaman) — sudah diekstrak penuh & diverifikasi kata-per-kata.
 
-**Status terakhir:** Brainstorming (jalur **arsitektural**) — **Bagian 1–3 desain SUDAH DISETUJUI user**.
-**Sedang direview:** Bagian 4 (notifikasi, fitur Could, pengujian & seeding) — bagian terakhir sebelum penulisan spec.
+**Status terakhir:** Spec desain **SUDAH DITULIS & di-commit** — menunggu **review user** atas file spec.
+**Titik lanjut:** user approve/koreksi `docs/superpowers/specs/2026-10-17-futsalbook-design.md` → invoke skill `writing-plans`.
 
 ---
 
@@ -20,10 +20,10 @@ Jalur: **Arsitektural** (proyek baru) → klaifikasi ✓ → pertanyaan klarifik
 | 4 | Desain Bagian 1 — stack/infrastruktur | ✅ **disetujui user** |
 | 5 | Desain Bagian 2 — model data & integritas | ✅ **disetujui user** |
 | 6 | Desain Bagian 3 — alur booking, pembayaran, otorisasi | ✅ **disetujui user** |
-| 7 | Desain Bagian 4 — notifikasi, fitur Could, pengujian | ⏳ **diajukan, MENUNGGU persetujuan user** |
-| 8 | Tulis spec → `docs/superpowers/specs/YYYY-MM-DD-futsalbook-design.md` + commit | ⬜ belum |
-| 9 | Spec self-review + review user | ⬜ belum |
-| 10 | `writing-plans` → rencana implementasi bertahap | ⬜ belum |
+| 7 | Desain Bagian 4 — notifikasi, fitur Could, pengujian | ✅ **disetujui user** |
+| 8 | Tulis spec → `docs/superpowers/specs/2026-10-17-futsalbook-design.md` + commit | ✅ selesai (commit `62b0892`, git sudah init) |
+| 9 | Spec self-review + review user | ⏳ self-review ✅ selesai (2 ambiguitas diperbaiki); **MENUNGGU review user** |
+| 10 | `writing-plans` → rencana implementasi bertahap | ⬜ belum (skill `writing-plans`) |
 | 11 | Implementasi (TDD, commit per tahap) | ⬜ belum |
 
 ---
@@ -70,7 +70,9 @@ Jalur: **Arsitektural** (proyek baru) → klaifikasi ✓ → pertanyaan klarifik
 
 **Bagian 3 (✅ disetujui):** alur booking tepat 4 langkah (jadwal publik → pilih slot berurutan → konfirmasi atomik + `expired_at` +30 menit → bayar); booking maksimal H+30 (asumsi); kedaluwarsa 2 lapis (command `bookings:expire` tiap menit + cek lazy); verifikasi bayar manual admin (setuju/tolak+alasan, slot dilepas, log); Midtrans Snap dengan webhook idempoten + verifikasi signature (settlement→otomatis Dikonfirmasi, challenge→verifikasi manual, cancel/expire→aturan 30 menit); RBAC: tamu (beranda/lapangan/jadwal), login (booking/riwayat/profil), `role:admin` prefix `/admin/**` → TC-06; CSRF, rate-limit login, validasi upload.
 
-**Belum didesain:** Bagian 4 (notifikasi & queue, ekspor laporan, detail F-15/16/17, strategi pengujian Pest & seeding) — bagian terakhir sebelum penulisan spec.
+**Bagian 4 (✅ disetujui):** notifikasi 2 kanal via queue database (in-app + email, termasuk pengingat H-5 menit); e-ticket print-CSS tanpa QR; dashboard/laporan/ekspor **dompdf + CSV**; F-15 promo (kuota direserve + dikembalikan, kunci ke transfer manual), F-16 ulasan 1× per booking Selesai, F-17 batch 2–12 minggu atomik & bayar per booking; strategi Pest 5 lapis (unit/feature/konkurensi/gateway/UAT) + seeder demo 3 lapangan.
+
+**Status:** seluruh desain disetujui → **spec ditulis & di-commit** (`62b0892`). Menunggu review user atas spec, lalu `writing-plans`.
 
 ---
 
@@ -78,5 +80,5 @@ Jalur: **Arsitektural** (proyek baru) → klaifikasi ✓ → pertanyaan klarifik
 
 1. Baca file ini, lalu `docs/PRD.md` dan `docs/SRS.md` (acuan teknis = SRS, tujuan/prioritas = PRD).
 2. Cari `⏳` di atas → itu titik lanjut; tanyakan user apakah sudah menyetujui bagian tersebut.
-3. Setelah semua desain disetujui: spec ditulis ke `docs/superpowers/specs/`, lalu `writing-plans`, lalu implementasi TDD dengan commit bertahap.
+3. Setelah spec di-approve user: invoke skill **`writing-plans`** (rencana implementasi bertahap), lalu implementasi TDD dengan commit bertahap. Spec = `docs/superpowers/specs/2026-10-17-futsalbook-design.md`.
 4. **Perbarui file ini setiap kali satu langkah selesai** (aturan user).
