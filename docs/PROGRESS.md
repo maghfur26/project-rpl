@@ -3,8 +3,8 @@
 > **File ini adalah penanda kelanjutan kerja.** Baca file ini lebih dulu untuk melanjutkan proses dari titik terakhir.
 > Sumber detail: `docs/PRD.md` (8 halaman) dan `docs/SRS.md` (13 halaman) — sudah diekstrak penuh & diverifikasi kata-per-kata.
 
-**Status terakhir:** Spec desain **SUDAH DITULIS & di-commit** — menunggu **review user** atas file spec.
-**Titik lanjut:** user approve/koreksi `docs/superpowers/specs/2026-10-17-futsalbook-design.md` → invoke skill `writing-plans`.
+**Status terakhir:** Spec **di-approve user**; **Plan A (Foundation) selesai ditulis** di `docs/superpowers/plans/2026-10-17-plan-a-foundation.md` (self-review: 4 cacat diperbaiki).
+**Titik lanjut:** user memilih metode eksekusi (**subagent-driven** / **native**) → invoke skill sesuai pilihan → kerjakan Task 1–6 Plan A → tulis Plan B (Booking Domain) → dst.
 
 ---
 
@@ -22,9 +22,12 @@ Jalur: **Arsitektural** (proyek baru) → klaifikasi ✓ → pertanyaan klarifik
 | 6 | Desain Bagian 3 — alur booking, pembayaran, otorisasi | ✅ **disetujui user** |
 | 7 | Desain Bagian 4 — notifikasi, fitur Could, pengujian | ✅ **disetujui user** |
 | 8 | Tulis spec → `docs/superpowers/specs/2026-10-17-futsalbook-design.md` + commit | ✅ selesai (commit `62b0892`, git sudah init) |
-| 9 | Spec self-review + review user | ⏳ self-review ✅ selesai (2 ambiguitas diperbaiki); **MENUNGGU review user** |
-| 10 | `writing-plans` → rencana implementasi bertahap | ⬜ belum (skill `writing-plans`) |
-| 11 | Implementasi (TDD, commit per tahap) | ⬜ belum |
+| 9 | Spec self-review + review user | ✅ self-review selesai; **spec di-approve user** ("ya lanjut review dan mulai eksekusi") |
+| 10 | Rencana implementasi | ✅ **Plan A** ditulis + self-review (`docs/superpowers/plans/2026-10-17-plan-a-foundation.md`); Plan B–D menyusul berurutan setiap plan selesai |
+| 11 | Pilih metode eksekusi (subagent-driven / native) | ⏳ **MENUNGGU pilihan user** |
+| 12 | Eksekusi Plan A (Task 1–6) | ⬜ belum |
+| 13 | Tulis Plan B–D + eksekusi | ⬜ belum |
+| 14 | Implementasi (TDD, commit per tahap) | ⬜ berjalan bersama 12–13 |
 
 ---
 
@@ -80,5 +83,5 @@ Jalur: **Arsitektural** (proyek baru) → klaifikasi ✓ → pertanyaan klarifik
 
 1. Baca file ini, lalu `docs/PRD.md` dan `docs/SRS.md` (acuan teknis = SRS, tujuan/prioritas = PRD).
 2. Cari `⏳` di atas → itu titik lanjut; tanyakan user apakah sudah menyetujui bagian tersebut.
-3. Setelah spec di-approve user: invoke skill **`writing-plans`** (rencana implementasi bertahap), lalu implementasi TDD dengan commit bertahap. Spec = `docs/superpowers/specs/2026-10-17-futsalbook-design.md`.
+3. Setelah spec di-approve: plan implementasi per sub-proyek ada di `docs/superpowers/plans/` (A selesai; B–D menyusul), lalu eksekusi TDD dengan commit bertahap. Spec = `docs/superpowers/specs/2026-10-17-futsalbook-design.md`.
 4. **Perbarui file ini setiap kali satu langkah selesai** (aturan user).
