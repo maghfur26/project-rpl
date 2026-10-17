@@ -38,4 +38,16 @@ class Field extends Model
     {
         return $this->hasMany(Pricing::class);
     }
+
+    /** @return HasMany<Booking, $this> */
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class);
+    }
+
+    /** @return HasMany<BlockedSlot, $this> */
+    public function blockedSlots(): HasMany
+    {
+        return $this->hasMany(BlockedSlot::class);
+    }
 }
