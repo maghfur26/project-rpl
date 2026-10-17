@@ -28,6 +28,7 @@ services:
 
   queue:
     <<: *app
+    restart: unless-stopped
     command: ["sh", "-c", "php artisan queue:work --tries=3 --sleep=3"]
 
   db:

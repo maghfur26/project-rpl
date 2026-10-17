@@ -8,13 +8,13 @@ Kualitas kode ditopang oleh **Pest** (pengujian), **Pint** (formatting), dan **L
 
 - Docker + Docker Compose
 - Node.js + npm (untuk membangun aset frontend)
-- Opsional: PHP 8.3+ di host (hanya untuk `php artisan key:generate` lokal)
+- PHP 8.3 + Composer di host untuk setup lokal (`key:generate`) dan perintah mutu (`composer lint`, `composer analyse`) — binari `php` di PATH harus 8.3+ (di mesin dengan PHP default lebih tua, gunakan `php8.3 artisan …`). Tanpa PHP di host, lihat alternatif container di bawah.
 
 ## Setup Pertama Kali
 
 ```bash
 cp .env.example .env
-php artisan key:generate                 # PHP 8.3+ di host
+php8.3 artisan key:generate             # butuh PHP 8.3+; ganti `php8.3` dengan `php` bila PATH sudah 8.3
 docker compose up -d --build
 npm install && npm run build
 docker compose exec app php artisan migrate
@@ -62,13 +62,20 @@ docker compose exec app bash                                  # shell masuk cont
 docker compose exec db mysql -ufutsalbook -pfutsalbook futsalbook   # CLI MySQL
 ```
 
-Perintah mutu tanpa database bisa dijalankan di host:
+Perintah mutu tanpa database bisa dijalankan di host (butuh PHP 8.3+ sesuai `composer.json`):
 
 ```bash
 composer lint          # Pint (cek formatting)
 composer lint:fix      # Pint (perbaiki otomatis)
 composer analyse       # Larastan / PHPStan
 npm run build          # bangun aset frontend
+```
+
+Alternatif tanpa PHP di host — lint/analyse di dalam container:
+
+```bash
+docker compose exec app composer lint
+docker compose exec app composer analyse
 ```
 
 ## Layanan Docker Compose
@@ -85,6 +92,6 @@ npm run build          # bangun aset frontend
 ## Troubleshooting
 
 - **Halaman 500 terkait permission**: worker php-fpm berjalan sebagai `www-data`; pastikan `storage/` dan `bootstrap/cache/` dapat ditulis: `chmod -R 777 storage bootstrap/cache`.
-- **Scheduler/queue mati**: pastikan `.env` sudah ada dan punya `APP_KEY` sebelum `docker compose up -d`, lalu `docker compose up -d scheduler queue`.
+- **Queue berhenti sebelum migrasi jalan**: `queue:work` mati kalau dijalankan sebelum `migrate` (tabel jobs/cache belum ada di database kosong). Service `queue` memakai `restart: unless-stopped`, jadi otomatis pulih begitu migrasi selesai; bila perlu nyalakan manual: `docker compose up -d queue`.
 - **Suite tes gagal koneksi/akses**: buat database tes + grant (bagian Kredensial Dev) dan pastikan container sedang berjalan (`docker compose ps`).
 - **Unggahan ditolak**: batas unggahan 3 MB (PHP `upload_max_filesize` + nginx `client_max_body_size`).
