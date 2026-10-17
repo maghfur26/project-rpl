@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Booking;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -76,6 +77,28 @@ class ProfileTest extends TestCase
 
         $this->assertGuest();
         $this->assertNull($user->fresh());
+    }
+
+    public function test_account_with_booking_history_cannot_be_deleted(): void
+    {
+        $user = User::factory()->create();
+        Booking::factory()->create([
+            'user_id' => $user->id,
+            'created_by' => $user->id,
+        ]);
+
+        $response = $this
+            ->actingAs($user)
+            ->from('/profile')
+            ->delete('/profile', [
+                'password' => 'password',
+            ]);
+
+        $response->assertRedirect('/profile');
+        $response->assertSessionHas('error');
+
+        $this->assertNotNull($user->fresh());
+        $this->assertAuthenticatedAs($user);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void

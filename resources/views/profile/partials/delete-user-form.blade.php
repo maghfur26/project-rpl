@@ -9,6 +9,12 @@
         </p>
     </header>
 
+    @if (session('error'))
+        <div class="rounded-md bg-red-50 p-4 text-sm text-red-700" role="alert">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <x-danger-button
         x-data=""
         x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')"
