@@ -65,6 +65,9 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+            // Key inert bagi driver eloquent (tidak pernah dibaca Laravel);
+            // hanya mendokumentasikan bahwa hash tersimpan di kolom
+            // `users.password_hash` (lihat User::getAuthPasswordName()).
             'password' => 'password_hash',
         ],
 

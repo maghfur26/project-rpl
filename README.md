@@ -27,7 +27,13 @@ docker compose build
 docker compose run --rm --no-deps app php artisan key:generate
 ```
 
-Akun admin untuk pengujian (seeder) **akan datang di task berikutnya**.
+Akun admin untuk pengujian dibuat oleh seeder (`AdminUserSeeder`) saat `php artisan migrate:fresh --seed`:
+
+| Peran  | Email                   | Password   |
+| ------ | ----------------------- | ---------- |
+| Admin  | `admin@futsalbook.test` | `password` |
+
+Kredensial di atas hanya untuk lingkungan dev.
 
 ## URL Akses
 
