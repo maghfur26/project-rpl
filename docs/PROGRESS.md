@@ -3,8 +3,14 @@
 > **File ini adalah penanda kelanjutan kerja.** Baca file ini lebih dulu untuk melanjutkan proses dari titik terakhir.
 > Sumber detail: `docs/PRD.md` (8 halaman) dan `docs/SRS.md` (13 halaman) — sudah diekstrak penuh & diverifikasi kata-per-kata.
 
-**Status terakhir:** Spec **di-approve user**; **Plan A (Foundation) selesai ditulis** di `docs/superpowers/plans/2026-10-17-plan-a-foundation.md` (self-review: 4 cacat diperbaiki).
-**Titik lanjut:** user memilih metode eksekusi (**subagent-driven** / **native**) → invoke skill sesuai pilihan → kerjakan Task 1–6 Plan A → tulis Plan B (Booking Domain) → dst.
+**Status terakhir:** **Plan A (Foundation) selesai dieksekusi** — Task 1–6 merah→hijau, suite 41/41 hijau, lint + analyse bersih, commit `ac96fcd`.
+**Titik lanjut:** tulis **Plan B (Booking Domain)** → review user → eksekusi seperti Plan A.
+
+**Cara menjalankan (singkat):** `docker compose up -d --build` → app di `http://localhost:8080`, Mailpit di `http://localhost:8025`; migrasi+seeder: `docker compose exec app php artisan migrate:fresh --seed` (akun admin: `admin@futsalbook.test` / `password`); uji: `docker compose exec app composer test`; mutu: `composer lint` · `docker compose exec app composer analyse`.
+
+**Isi Plan A yang sudah jadi:** skema database lengkap (users dengan `nama`/`no_hp`/`role`/`status`, lapangan, jam operasional, tarif, booking/payment, promos/reviews/notifications/activity_logs); autentikasi Breeze berbahasa Indonesia (`APP_LOCALE=id` + `lang/id/`), registrasi dengan validasi nomor HP `08xx`/`628xx`, blokir login akun nonaktif; RBAC middleware `role` (alias, 403 "Akses ditolak."), route + view skeleton `/admin/dashboard`, seeder admin; kolom password fisik `password_hash` dengan alias tulis `password` di model.
+
+**Plan B akan menambah:** domain booking (jadwal publik, pemilihan slot, konfirmasi atomik + `expired_at`, mesin status, pembayaran manual + adapter Midtrans fake, RBAC terapan ke booking, notifikasi, uji TC-01…TC-07).
 
 ---
 
@@ -24,9 +30,9 @@ Jalur: **Arsitektural** (proyek baru) → klaifikasi ✓ → pertanyaan klarifik
 | 8 | Tulis spec → `docs/superpowers/specs/2026-10-17-futsalbook-design.md` + commit | ✅ selesai (commit `62b0892`, git sudah init) |
 | 9 | Spec self-review + review user | ✅ self-review selesai; **spec di-approve user** ("ya lanjut review dan mulai eksekusi") |
 | 10 | Rencana implementasi | ✅ **Plan A** ditulis + self-review (`docs/superpowers/plans/2026-10-17-plan-a-foundation.md`); Plan B–D menyusul berurutan setiap plan selesai |
-| 11 | Pilih metode eksekusi (subagent-driven / native) | ⏳ **MENUNGGU pilihan user** |
-| 12 | Eksekusi Plan A (Task 1–6) | ⬜ belum |
-| 13 | Tulis Plan B–D + eksekusi | ⬜ belum |
+| 11 | Pilih metode eksekusi (subagent-driven / native) | ✅ selesai — **subagent-driven** |
+| 12 | Eksekusi Plan A (Task 1–6) | ✅ **selesai** — commit `ac96fcd`, suite 41/41 |
+| 13 | Tulis Plan B–D + eksekusi | ⏳ **MENUNGGU** — Plan B (Booking Domain) ditulis berikutnya |
 | 14 | Implementasi (TDD, commit per tahap) | ⬜ berjalan bersama 12–13 |
 
 ---
