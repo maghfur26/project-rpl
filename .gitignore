@@ -26,3 +26,6 @@
 # Node
 npm-debug.log
 yarn-error.log
+
+# Superpowers SDD workspace (scratch)
+.superpowers/
