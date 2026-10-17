@@ -4,9 +4,16 @@
 
         <!-- Name -->
         <div>
-            <x-input-label for="nama" :value="__('Name')" />
+            <x-input-label for="nama" :value="__('Nama Lengkap')" />
             <x-text-input id="nama" class="block mt-1 w-full" type="text" name="nama" :value="old('nama')" required autofocus autocomplete="name" />
             <x-input-error :messages="$errors->get('nama')" class="mt-2" />
+        </div>
+
+        <!-- Phone Number -->
+        <div class="mt-4">
+            <x-input-label for="no_hp" :value="__('Nomor HP')" />
+            <x-text-input id="no_hp" class="block mt-1 w-full" type="tel" name="no_hp" :value="old('no_hp')" required autocomplete="tel" placeholder="08xxxxxxxxxx" />
+            <x-input-error :messages="$errors->get('no_hp')" class="mt-2" />
         </div>
 
         <!-- Email Address -->

@@ -32,7 +32,7 @@ class UserFactory extends Factory
             'role' => Role::Pelanggan,
             'status' => AktifStatus::Aktif,
             'email' => fake()->unique()->safeEmail(),
-            'password' => static::$password ??= Hash::make('password'),
+            'password_hash' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
     }
