@@ -24,3 +24,13 @@ it('job_menulis_notifikasi_in_app_dan_mengirim_email', function () {
         ->toContain($b->kode_booking);
     Mail::assertSent(BookingMail::class, fn (BookingMail $mail) => $mail->hasTo($b->user->email));
 });
+
+it('pesan_kedaluwarsa_tidak_mengandung_expired_at_yang_dinolkan', function () {
+    Mail::fake();
+    $b = Booking::factory()->create(['status' => BookingStatus::Kedaluwarsa, 'expired_at' => null]);
+    (new SendBookingNotification($b->id, 'kedaluwarsa'))->handle();
+    $n = InAppNotification::where('user_id', $b->user_id)->latest('id')->first();
+    expect($n->judul)->toBe("Booking {$b->kode_booking} Kedaluwarsa")
+        ->and($n->pesan)->toBe("Booking {$b->kode_booking} kedaluwarsa karena pembayaran tidak diselesaikan.");
+    Mail::assertSent(BookingMail::class, fn (BookingMail $mail) => $mail->hasTo($b->user->email));
+});

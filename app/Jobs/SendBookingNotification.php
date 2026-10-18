@@ -68,7 +68,7 @@ class SendBookingNotification implements ShouldQueue
             ],
             'kedaluwarsa' => [
                 "Booking {$kode} Kedaluwarsa",
-                "Booking {$kode} kedaluwarsa karena batas pembayaran {$batasBayar} terlampaui.",
+                "Booking {$kode} kedaluwarsa karena pembayaran tidak diselesaikan.",
             ],
             default => throw new InvalidArgumentException("Peristiwa tidak dikenal: {$this->peristiwa}"),
         };
