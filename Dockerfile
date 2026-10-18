@@ -1,27 +1,11 @@
-FROM php:8.3-fpm
+FROM php:8.3-cli
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        libfreetype6-dev \
-        libjpeg62-turbo-dev \
-        libpng-dev \
-        libwebp-dev \
-        libzip-dev \
-        libicu-dev \
-        libonig-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install -j"$(nproc)" \
-        pdo_mysql \
-        mysqli \
-        gd \
-        mbstring \
-        zip \
-        intl \
-        opcache \
-        pcntl \
-    && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y \
+    git unzip libzip-dev libpng-dev libicu-dev libonig-dev \
+    libxml2-dev libpq-dev libsqlite3-dev \
+ && docker-php-ext-install pdo_mysql pdo_pgsql pdo_sqlite zip gd intl mbstring bcmath pcntl \
+ && rm -rf /var/lib/apt/lists/*
 
-COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
-
-COPY docker/php.ini "$PHP_INI_DIR/conf.d/zz-app.ini"
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html

@@ -37,23 +37,24 @@ Kredensial di atas hanya untuk lingkungan dev.
 
 ## URL Akses
 
-| Layanan   | URL / Port                              |
-| --------- | --------------------------------------- |
-| Aplikasi  | http://localhost:8080                   |
-| Mailpit   | http://localhost:8025 (SMTP: 1025)      |
-| MySQL     | localhost:3306                          |
+| Layanan    | URL / Port                              |
+| ---------- | --------------------------------------- |
+| Aplikasi   | http://localhost:8000                   |
+| Mailpit    | http://localhost:8025 (SMTP: 1025)      |
+| Vite (dev) | http://localhost:5173                   |
+| MySQL      | localhost:3307                          |
 
 ## Kredensial Dev
 
-| Peran        | Database       | User       | Password    |
-| ------------ | -------------- | ---------- | ----------- |
-| Aplikasi     | `futsalbook`   | `futsalbook` | `futsalbook` |
-| Root MySQL   | —              | `root`     | `futsalbook` |
+| Peran        | Database         | User       | Password    |
+| ------------ | ---------------- | ---------- | ----------- |
+| Aplikasi     | `rpl`            | `root`     | `secret`    |
+| Database tes | `futsalbook_test` | `futsalbook` | `futsalbook` |
 
-Database tes `futsalbook_test` dibuat terpisah dan hanya dipakai oleh suite pengujian (lihat `phpunit.xml`).
+Database tes `futsalbook_test` dibuat otomatis oleh `docker/entrypoint-initdb.d/init-test.sql` saat volume MySQL **baru** dibuat (grant khusus DB tes). Pada volume lama, buat manual:
 
 ```bash
-docker compose exec db mysql -uroot -pfutsalbook -e "CREATE DATABASE IF NOT EXISTS futsalbook_test; GRANT ALL PRIVILEGES ON futsalbook_test.* TO 'futsalbook'@'%'; FLUSH PRIVILEGES;"
+docker compose exec db mysql -uroot -psecret -e "CREATE DATABASE IF NOT EXISTS futsalbook_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER IF NOT EXISTS 'futsalbook'@'%' IDENTIFIED BY 'futsalbook'; GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER, INDEX, REFERENCES, CREATE VIEW, SHOW VIEW, CREATE ROUTINE, ALTER ROUTINE, TRIGGER, LOCK TABLES, CREATE TEMPORARY TABLES, EXECUTE ON futsalbook_test.* TO 'futsalbook'@'%';"
 ```
 
 ## Perintah Keseharian
@@ -62,42 +63,34 @@ Perintah yang menyentuh database dijalankan di dalam container:
 
 ```bash
 docker compose exec app composer test                        # suite Pest (MySQL test DB)
+docker compose exec app composer lint                        # Pint (cek formatting)
+docker compose exec app composer lint:fix                    # Pint (perbaiki otomatis)
+docker compose exec app composer analyse                     # Larastan / PHPStan
 docker compose exec app php artisan migrate                   # migrasi DB dev
 docker compose exec app php artisan …                         # artisan lainnya
 docker compose exec app bash                                  # shell masuk container app
-docker compose exec db mysql -ufutsalbook -pfutsalbook futsalbook   # CLI MySQL
+docker compose exec db mysql -uroot -psecret rpl             # CLI MySQL
 ```
 
-Perintah mutu tanpa database bisa dijalankan di host (butuh PHP 8.3+ sesuai `composer.json`):
+Perintah mutu tanpa database bisa dijalankan di host (butuh PHP 8.3+ sesuai `composer.json`); tanpa PHP di host, gunakan perintah `docker compose exec app composer …` di atas:
 
 ```bash
-composer lint          # Pint (cek formatting)
-composer lint:fix      # Pint (perbaiki otomatis)
-composer analyse       # Larastan / PHPStan
 npm run build          # bangun aset frontend
-```
-
-Alternatif tanpa PHP di host — lint/analyse di dalam container:
-
-```bash
-docker compose exec app composer lint
-docker compose exec app composer analyse
 ```
 
 ## Layanan Docker Compose
 
 | Service     | Gambar / Basis         | Fungsi                                        |
 | ----------- | ---------------------- | --------------------------------------------- |
-| `nginx`     | nginx:alpine           | HTTP di port 8080 → fastcgi ke `app:9000`     |
-| `app`       | php:8.3-fpm            | Aplikasi Laravel (php-fpm)                    |
-| `scheduler` | php:8.3-fpm            | Loop `artisan schedule:run` tiap 60 detik     |
-| `queue`     | php:8.3-fpm            | Worker `artisan queue:work` (driver database) |
-| `db`        | mysql:8                | MySQL dev, healthcheck `mysqladmin ping`      |
+| `app`       | php:8.3-cli            | Aplikasi Laravel (`artisan serve` di :8000)   |
+| `scheduler` | php:8.3-cli            | Loop `artisan schedule:run` tiap 60 detik     |
+| `queue`     | php:8.3-cli            | Worker `artisan queue:work --tries=3` (driver database) |
 | `mailpit`   | axllent/mailpit        | SMTP dev di 1025, UI di 8025                  |
+| `node`      | node:22                | Vite dev server di :5173                      |
+| `db`        | mysql:8                | MySQL dev di :3307 (root/secret); inisialisasi DB tes lewat `docker/entrypoint-initdb.d` |
 
 ## Troubleshooting
 
-- **Halaman 500 terkait permission**: worker php-fpm berjalan sebagai `www-data`; pastikan `storage/` dan `bootstrap/cache/` dapat ditulis: `chmod -R 777 storage bootstrap/cache`.
 - **Queue berhenti sebelum migrasi jalan**: `queue:work` mati kalau dijalankan sebelum `migrate` (tabel jobs/cache belum ada di database kosong). Service `queue` memakai `restart: unless-stopped`, jadi otomatis pulih begitu migrasi selesai; bila perlu nyalakan manual: `docker compose up -d queue`.
 - **Suite tes gagal koneksi/akses**: buat database tes + grant (bagian Kredensial Dev) dan pastikan container sedang berjalan (`docker compose ps`).
-- **Unggahan ditolak**: batas unggahan 3 MB (PHP `upload_max_filesize` + nginx `client_max_body_size`).
+- **Database tes tidak ada pada volume lama**: `init-test.sql` hanya dijalankan MySQL saat volume **baru**; pada volume lama buat manual (bagian Kredensial Dev).

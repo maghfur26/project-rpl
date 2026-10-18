@@ -1,58 +1,70 @@
-x-app: &app
-  build:
-    context: .
-  image: futsalbook-app
-  volumes:
-    - ./:/var/www/html
-  depends_on:
-    db:
-      condition: service_healthy
-
 services:
-  nginx:
-    image: nginx:alpine
-    ports:
-      - "8080:80"
-    volumes:
-      - ./:/var/www/html:ro
-      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-    depends_on:
-      - app
-
   app:
-    <<: *app
+    build: .
+    user: "1000:1000"
+    environment:
+      HOME: /tmp
+      COMPOSER_HOME: /tmp/composer
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+    ports:
+      - "8000:8000"
+    command: php artisan serve --host=0.0.0.0 --port=8000
+    depends_on:
+      - db
 
   scheduler:
-    <<: *app
-    command: ["sh", "-c", "while true; do php artisan schedule:run; sleep 60; done"]
+    build: .
+    user: "1000:1000"
+    environment:
+      HOME: /tmp
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+    command: sh -c "while true; do php artisan schedule:run; sleep 60; done"
+    depends_on:
+      - db
 
   queue:
-    <<: *app
+    build: .
+    user: "1000:1000"
+    environment:
+      HOME: /tmp
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+    command: php artisan queue:work --tries=3 --sleep=3
     restart: unless-stopped
-    command: ["sh", "-c", "php artisan queue:work --tries=3 --sleep=3"]
+    depends_on:
+      - db
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8080"
+      - "1025:1025"
+
+  node:
+    image: node:22
+    user: "1000:1000"
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+    ports:
+      - "5173:5173"
+    command: sh -c "npm install && npm run dev -- --host"
 
   db:
     image: mysql:8
-    ports:
-      - "3306:3306"
     environment:
-      MYSQL_DATABASE: futsalbook
-      MYSQL_USER: futsalbook
-      MYSQL_PASSWORD: futsalbook
-      MYSQL_ROOT_PASSWORD: futsalbook
-    volumes:
-      - db-data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -pfutsalbook --silent"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-
-  mailpit:
-    image: axllent/mailpit:latest
+      MYSQL_DATABASE: rpl
+      MYSQL_ROOT_PASSWORD: secret
     ports:
-      - "8025:8025"
-      - "1025:1025"
+      - "3307:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+      - ./docker/entrypoint-initdb.d:/docker-entrypoint-initdb.d:ro
 
 volumes:
-  db-data:
+  dbdata:
