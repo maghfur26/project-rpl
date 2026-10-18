@@ -92,7 +92,7 @@ class BookingService
 
         $booking->payments()->create([
             'metode' => PaymentMethod::ManualTransfer,
-            'jumlah' => $subtotal,
+            'jumlah' => $booking->total_harga,
             'status' => PaymentStatus::BelumDibayar,
         ]);
 
