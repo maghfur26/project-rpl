@@ -15,6 +15,8 @@ class Pricing extends Model
     /** @use HasFactory<PricingFactory> */
     use HasFactory;
 
+    protected $table = 'pricing';
+
     /**
      * Get the attributes that should be cast.
      *
