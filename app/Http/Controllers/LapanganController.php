@@ -15,10 +15,10 @@ class LapanganController extends Controller
         return view('pelanggan.lapangan', compact('fields'));
     }
 
-    public function show(int $id): View
+    public function show(int $field): View
     {
-        $field = Field::where('status', AktifStatus::Aktif)->findOrFail($id);
+        $lapangan = Field::where('status', AktifStatus::Aktif)->findOrFail($field);
 
-        return view('pelanggan.lapangan-detail', compact('field'));
+        return view('pelanggan.lapangan-detail', ['field' => $lapangan]);
     }
 }

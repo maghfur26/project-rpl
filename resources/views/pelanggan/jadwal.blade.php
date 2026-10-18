@@ -56,7 +56,7 @@
                                         <td class="py-3">
                                             @if ($slot->bisaDipilih)
                                                 @auth
-                                                    <a href="#" class="inline-flex items-center px-3 py-1 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                                                    <a href="{{ route('booking.create', ['field' => $field->id, 'tanggal' => $tanggal, 'jam_mulai' => $slot->jamMulai, 'jam_selesai' => $slot->jamSelesai]) }}" class="inline-flex items-center px-3 py-1 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
                                                         {{ __('Pilih') }}
                                                     </a>
                                                 @else

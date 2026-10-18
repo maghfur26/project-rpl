@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\BookingSource;
 use App\Enums\BookingStatus;
+use Carbon\Carbon;
 use Database\Factories\BookingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property BookingStatus $status
  * @property BookingSource $sumber
+ * @property Carbon|null $expired_at
  */
 #[Fillable([
     'kode_booking',
@@ -47,6 +49,7 @@ class Booking extends Model
         return [
             'status' => BookingStatus::class,
             'sumber' => BookingSource::class,
+            'expired_at' => 'datetime',
         ];
     }
 

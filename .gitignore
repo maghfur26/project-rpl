@@ -46,3 +46,6 @@ Homestead.yaml
 
 # Superpowers SDD workspace (scratch)
 .superpowers/
+
+# Upload bukti pembayaran (artefak test/local)
+/storage/app/private/bukti/
