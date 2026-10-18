@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property BookingStatus $status
+ * @property BookingSource $sumber
  */
 #[Fillable([
     'kode_booking',
