@@ -8,6 +8,7 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\LapanganController;
+use App\Http\Controllers\MidtransCallbackController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\ProfileController;
@@ -28,6 +29,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
     Route::get('/pembayaran/{booking}', [PembayaranController::class, 'show'])->name('pembayaran.show');
     Route::post('/pembayaran/{booking}', [PembayaranController::class, 'upload'])->name('pembayaran.upload');
+    Route::post('/pembayaran/{booking}/midtrans', [PembayaranController::class, 'midtrans'])->name('pembayaran.midtrans');
     Route::get('/riwayat', [RiwayatController::class, 'index'])->name('riwayat.index');
     Route::get('/riwayat/{booking}', [RiwayatController::class, 'show'])->name('riwayat.show');
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
@@ -39,6 +41,9 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/file/bukti/{payment}', [FileController::class, 'bukti'])->middleware('auth')->name('file.bukti');
+
+Route::post('/midtrans/callback', MidtransCallbackController::class)->name('midtrans.callback');
+Route::get('/midtrans/uji/{payment}', [MidtransCallbackController::class, 'uji'])->name('midtrans.uji');
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

@@ -52,6 +52,18 @@
 
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
+                    <h3 class="text-lg font-semibold text-gray-900">{{ __('Bayar via Midtrans') }}</h3>
+                    <p class="mt-2 text-sm text-gray-600">{{ __('Atau bayar instan lewat Midtrans (kartu, bank, e-wallet). Sesuai batas waktu booking.') }}</p>
+
+                    <form method="POST" action="{{ route('pembayaran.midtrans', $booking) }}" class="mt-4">
+                        @csrf
+                        <x-primary-button>{{ __('Bayar via Midtrans') }}</x-primary-button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6">
                     <h3 class="text-lg font-semibold text-gray-900">{{ __('Unggah Bukti Pembayaran') }}</h3>
                     <form method="POST" action="{{ route('pembayaran.upload', $booking) }}" enctype="multipart/form-data" class="mt-4 space-y-4">
                         @csrf
