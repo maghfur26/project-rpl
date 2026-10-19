@@ -31,6 +31,12 @@
                         <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
                             {{ __('Dashboard') }}
                         </x-nav-link>
+                        <x-nav-link :href="route('admin.booking.index')" :active="request()->routeIs('admin.booking.*')">
+                            {{ __('Booking') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('admin.pembayaran.index')" :active="request()->routeIs('admin.pembayaran.*')">
+                            {{ __('Pembayaran') }}
+                        </x-nav-link>
                     @else
                         <x-nav-link :href="route('jadwal.show')" :active="request()->routeIs('jadwal.*')">
                             {{ __('Jadwal') }}
@@ -120,6 +126,12 @@
             @elseif ($isAdmin)
                 <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
                     {{ __('Dashboard') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.booking.index')" :active="request()->routeIs('admin.booking.*')">
+                    {{ __('Booking') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.pembayaran.index')" :active="request()->routeIs('admin.pembayaran.*')">
+                    {{ __('Pembayaran') }}
                 </x-responsive-nav-link>
             @else
                 <x-responsive-nav-link :href="route('jadwal.show')" :active="request()->routeIs('jadwal.*')">
