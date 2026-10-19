@@ -6,6 +6,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\ActivityLog;
 use App\Models\Booking;
+use App\Models\User;
 
 function payload_webhook(array $payment, string $status, array $extra = []): array
 {
@@ -84,4 +85,25 @@ it('webhook_payload_bentuk_array_ditolak_tanpa_500', function () {
         'transaction_status' => 'settlement',
         'signature_key' => hash('sha512', 'Array200100000'.config('midtrans.server_key')),
     ])->assertForbidden();
+});
+
+it('challenge_lalu_settlement_tetap_di_antrean_admin_dan_bisa_disetujui', function () {
+    $b = booking_dengan_order_midtrans();
+    $p = $b->payments()->first();
+
+    $this->postJson('/midtrans/callback', payload_webhook($p->toArray(), 'challenge'))->assertOk();
+    $this->postJson('/midtrans/callback', payload_webhook($p->toArray(), 'settlement'))->assertOk();
+
+    expect($p->fresh()->status)->toBe(PaymentStatus::Lunas)
+        ->and($b->fresh()->status)->toBe(BookingStatus::MenungguVerifikasi);
+
+    $admin = User::factory()->admin()->create();
+    $antrean = $this->actingAs($admin)->get(route('admin.pembayaran.index'))
+        ->assertOk()
+        ->viewData('payments');
+    expect($antrean->pluck('id')->all())->toContain($p->id);
+
+    $this->actingAs($admin)->post(route('admin.pembayaran.setujui', $p))->assertRedirect();
+    expect($b->fresh()->status)->toBe(BookingStatus::Dikonfirmasi)
+        ->and($p->fresh()->status)->toBe(PaymentStatus::Lunas);
 });

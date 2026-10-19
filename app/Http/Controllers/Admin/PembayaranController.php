@@ -17,7 +17,9 @@ class PembayaranController extends Controller
 {
     public function index(): View
     {
-        $payments = Payment::where('status', PaymentStatus::MenungguVerifikasi)
+        $payments = Payment::whereHas('booking', function ($query): void {
+            $query->where('status', BookingStatus::MenungguVerifikasi);
+        })
             ->with(['booking.user', 'booking.field'])
             ->latest('id')
             ->get();
