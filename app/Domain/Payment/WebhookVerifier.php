@@ -9,8 +9,10 @@ class WebhookVerifier
      */
     public static function sah(array $payload): bool
     {
-        if (! isset($payload['order_id'], $payload['status_code'], $payload['gross_amount'], $payload['signature_key'])) {
-            return false;
+        foreach (['order_id', 'status_code', 'gross_amount', 'signature_key'] as $kunci) {
+            if (! isset($payload[$kunci]) || is_array($payload[$kunci])) {
+                return false;
+            }
         }
 
         $harusnya = hash('sha512', $payload['order_id'].$payload['status_code'].$payload['gross_amount'].config('midtrans.server_key'));

@@ -74,3 +74,14 @@ it('webhook_order_id_tidak_dikenal_ditolak', function () {
     $payload = payload_webhook($p->toArray(), 'settlement', ['order_id' => 'FB-TIDAK-ADA']);
     $this->postJson('/midtrans/callback', $payload)->assertNotFound();
 });
+
+it('webhook_payload_bentuk_array_ditolak_tanpa_500', function () {
+    booking_dengan_order_midtrans();
+    $this->postJson('/midtrans/callback', [
+        'order_id' => ['FB-261018-MIDT-1'],
+        'status_code' => '200',
+        'gross_amount' => '100000',
+        'transaction_status' => 'settlement',
+        'signature_key' => hash('sha512', 'Array200100000'.config('midtrans.server_key')),
+    ])->assertForbidden();
+});
