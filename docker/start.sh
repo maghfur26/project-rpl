@@ -10,6 +10,7 @@ mkdir -p \
     bootstrap/cache
 
 php artisan package:discover --ansi
+php artisan migrate --force
 php artisan config:cache
 php artisan view:cache
 php artisan storage:link >/dev/null 2>&1 || true
