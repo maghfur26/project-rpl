@@ -6,6 +6,26 @@ Pengembangan Sistem Informasi Booking Lapangan Futsal Terintegrasi Berbasis Web
 untuk Efisiensi Pengelolaan Jadwal
 Mata Kuliah: Rekayasa Perangkat Lunak | Versi 1.0 | Oktober 2026 | Mengacu pada format
 IEEE 830 / ISO/IEC/IEEE 29148
+
+> **Status implementasi (diperbarui 6 November 2026).** Dokumen ini diturunkan dari PDF SRS asli dan
+> disesuaikan dengan kondisi kode saat ini. **Aplikasi tidak menggunakan payment gateway**;
+> pembayaran dilakukan secara manual dengan konfirmasi admin melalui WhatsApp, lalu admin
+> memverifikasi status pembayaran. Setiap tabel kebutuhan tetap punya kolom **Status**.
+
+**Ringkasan status kebutuhan**
+
+| Area (kebutuhan) | Status | Catatan |
+|---|---|---|
+| Autentikasi & akun (SRS-F-01…07) | ✅ Diimplementasi | `test_new_users_can_register`, `requires_valid_indonesian_phone_on_registration`, `blocks_pelanggan_from_admin_pages` (TC-06), `test_account_with_booking_history_cannot_be_deleted` |
+| Manajemen lapangan & tarif (SRS-F-08…11) | 🟡 Sebagian | CRUD lapangan, jam operasional, blokir slot, dan harga per jam; tarif per hari/prime time belum |
+| Jadwal & booking (SRS-F-12…22) | 🟡 Sebagian | jadwal, booking, anti double booking, kedaluwarsa, dan riwayat berjalan; pembatalan/reschedule & walk-in belum |
+| Pembayaran (SRS-F-23…27) | ✅ Diimplementasi | manual via WhatsApp + verifikasi admin; tanpa payment gateway |
+| Notifikasi (SRS-F-28…29) | ✅ Diimplementasi | notifikasi in-app; e-ticket cetak belum |
+| Dashboard & laporan (SRS-F-30…34) | 🟡 Sebagian | dashboard statistik; laporan periodik/ekspor & kelola pelanggan belum |
+| Skema database (§6) | ✅ Diimplementasi | seluruh tabel/enum/FK |
+| Antarmuka & pesan Indonesia (§4.1) | ✅ Diimplementasi | `APP_LOCALE=id`, `lang/id/*` |
+| Pengujian (§8, TC-01…TC-07) | ✅ Diimplementasi | Pest/Pint/Larastan; >100 test berjalan |
+
 1. Pendahuluan
 1.1 Tujuan Dokumen
 Dokumen ini menjelaskan kebutuhan perangkat lunak Sistem Informasi Booking Lapangan
@@ -65,29 +85,41 @@ SRS - Sistem Informasi Booking Lapangan Futsal Terintegrasi Berbasis Web
 
 | Pengguna | Hak Akses | Keahlian |
 |---|---|---|
-| Pelanggan | Melihat jadwal, booking, bayar, riwayat,<br>pembatalan | Dasar (pengguna internet<br>umum) |
-| Admin | Seluruh pengelolaan data, booking, verifikasi,<br>laporan | Menengah |
-| Pemilik | Laporan dan statistik | Dasar |
+| Pelanggan | Melihat jadwal, booking, konfirmasi bayar,<br>riwayat | Dasar (pengguna internet<br>umum) |
+| Admin | Pengelolaan data lapangan & jadwal, booking,<br>verifikasi pembayaran | Menengah |
+| Pemilik | Tidak ada sebagai peran terpisah — digabung dengan<br>Admin (`users.role` hanya `pelanggan`/`admin`) | Dasar |
+
+**Status:** Diimplementasi — enum `App\Enums\Role`
+(`Pelanggan`, `Admin`) pada migrasi `2026_10_17_000004`; terverifikasi test:
+`registers_pelanggan_with_default_role` dan `AdminSeederTest`.
 
 2.4 Batasan
 Aplikasi berbasis web dan memerlukan koneksi internet.
-Pembayaran versi 1.0 melalui transfer manual dengan verifikasi admin.
-Ukuran unggahan bukti pembayaran maksimal 2 MB.
+Pembayaran versi 1.0 dilakukan secara manual dengan konfirmasi admin melalui
+WhatsApp; tidak menggunakan payment gateway.
 Zona waktu operasional mengikuti zona waktu lokasi lapangan (WIB).
+Registrasi tanpa verifikasi email — akun langsung aktif (keputusan desain).
+Kata sandi tersimpan pada kolom fisik `password_hash` (alias tulis `password`,
+bidang formulir tetap `password`).
 2.5 Asumsi dan Ketergantungan
 Pengguna memiliki browser modern dan koneksi internet.
-Layanan email (SMTP) tersedia untuk notifikasi.
-Server hosting mendukung HTTPS.
+Layanan email (SMTP) tersedia untuk notifikasi; untuk development email ditangkap
+Mailpit (`localhost:8025`), SMTP asli diatur lewat `.env`.
+Server hosting mendukung HTTPS (penyediaan hosting/HTTPS menyusul).
+
+**Status:** Diimplementasi — batasan tanpa verifikasi email, kolom `password_hash`, dan
+pembayaran manual via WhatsApp tanpa payment gateway. Penyediaan HTTPS production
+menyusul.
 3. Kebutuhan Fungsional
 Setiap kebutuhan diberi kode SRS-F-xx dan prioritas (W = Wajib, P = Penting, O =
 Opsional).
 3.1 Modul Autentikasi dan Akun
 
-| ID | Kebutuhan | Prioritas |
-|---|---|---|
-| SRS-F-01 | Sistem harus menyediakan registrasi pelanggan<br>dengan data nama, email, nomor HP, dan kata sandi | W |
-| SRS-F-02 | Sistem harus memvalidasi email unik dan format<br>nomor HP | W |
-| SRS-F-03 | Sistem harus menyediakan login dan logout untuk<br>pelanggan dan admin | W |
+| ID | Kebutuhan | Prioritas | Status |
+|---|---|---|---|
+| SRS-F-01 | Sistem harus menyediakan registrasi pelanggan<br>dengan data nama, email, nomor HP, dan kata sandi | W | ✅ Diimplementasi — test<br>`test_new_users_can_register`,<br>`registers_pelanggan_with_default_role` |
+| SRS-F-02 | Sistem harus memvalidasi email unik dan format<br>nomor HP | W | ✅ Diimplementasi — regex<br>`^(08\|628)[0-9]{7,12}$`; test<br>`requires_valid_indonesian_phone_on_registration` |
+| SRS-F-03 | Sistem harus menyediakan login dan logout untuk<br>pelanggan dan admin | W | ✅ Diimplementasi — test<br>`test_users_can_authenticate_using_the_login_screen`,<br>`test_users_can_logout` |
 
 Page 3 of 13
 
@@ -95,29 +127,37 @@ Page 3 of 13
 
 SRS - Sistem Informasi Booking Lapangan Futsal Terintegrasi Berbasis Web
 
-| ID | Kebutuhan | Prioritas |
-|---|---|---|
-| SRS-F-04 | Sistem harus menyimpan kata sandi dalam bentuk<br>hash | W |
-| SRS-F-05 | Sistem harus menyediakan fitur ubah profil dan<br>ubah kata sandi | P |
-| SRS-F-06 | Sistem harus menyediakan fitur lupa kata sandi<br>melalui email | O |
-| SRS-F-07 | Sistem harus membatasi akses halaman<br>berdasarkan peran (RBAC) | W |
+| ID | Kebutuhan | Prioritas | Status |
+|---|---|---|---|
+| SRS-F-04 | Sistem harus menyimpan kata sandi dalam bentuk<br>hash | W | ✅ Diimplementasi — kolom fisik<br>`password_hash` (migrasi `2026_10_17_000013`),<br>`User::getAuthPasswordName()` |
+| SRS-F-05 | Sistem harus menyediakan fitur ubah profil dan<br>ubah kata sandi | P | ✅ Diimplementasi — test<br>`test_profile_information_can_be_updated`,<br>`test_password_can_be_updated`, plus hapus akun terjaga<br>riwayat: `test_account_with_booking_history_cannot_be_deleted` |
+| SRS-F-06 | Sistem harus menyediakan fitur lupa kata sandi<br>melalui email | O | ✅ Diimplementasi — test<br>`test_reset_password_link_can_be_requested`,<br>`test_password_can_be_reset_with_valid_token` (dev via Mailpit) |
+| SRS-F-07 | Sistem harus membatasi akses halaman<br>berdasarkan peran (RBAC) | W | ✅ Diimplementasi — middleware `role`<br>→ 403 "Akses ditolak."; test<br>`blocks_pelanggan_from_admin_pages` (TC-06) |
+
+**Status:** Diimplementasi — seluruh SRS-F-01 s.d. SRS-F-07
+sudah berjalan. Catatan desain yang berlaku: registrasi **tanpa verifikasi email**;
+peran hanya `pelanggan`/`admin` (tanpa `pemilik`); nomor HP regex
+`^(08|628)[0-9]{7,12}$`.
 
 3.2 Modul Manajemen Lapangan dan Tarif (Admin)
 
-| ID | Kebutuhan | Prioritas |
-|---|---|---|
-| SRS-F-08 | Admin dapat menambah, melihat, mengubah, dan<br>menonaktifkan data lapangan (nama, jenis lantai,<br>deskripsi, foto, status) | W |
-| SRS-F-09 | Admin dapat mengatur jam operasional per hari | W |
-| SRS-F-10 | Admin dapat mengatur tarif per jam, termasuk tarif<br>berbeda untuk hari kerja, akhir pekan, dan prime<br>time | W |
-| SRS-F-11 | Admin dapat memblokir slot tertentu (perawatan,<br>acara khusus) beserta alasan | P |
+| ID | Kebutuhan | Prioritas | Status |
+|---|---|---|---|
+| SRS-F-08 | Admin dapat menambah, melihat, mengubah, dan<br>menonaktifkan data lapangan (nama, jenis lantai,<br>deskripsi, foto, status) | W | ✅ Diimplementasi — CRUD admin + unggah foto |
+| SRS-F-09 | Admin dapat mengatur jam operasional per hari | W | ✅ Diimplementasi — form jam operasional 7 hari |
+| SRS-F-10 | Admin dapat mengatur tarif per jam, termasuk tarif<br>berbeda untuk hari kerja, akhir pekan, dan prime<br>time | W | 🟡 Sebagian — harga per jam (flat); tarif per<br>hari/prime time belum |
+| SRS-F-11 | Admin dapat memblokir slot tertentu (perawatan,<br>acara khusus) beserta alasan | P | ✅ Diimplementasi — form blokir slot + alasan |
+
+**Status:** Sebagian — SRS-F-08, F-09, dan F-11 sudah diimplementasi; F-10 baru
+mendukung satu harga per jam untuk semua hari.
 
 3.3 Modul Jadwal dan Booking
 
-| ID | Kebutuhan | Prioritas |
-|---|---|---|
-| SRS-F-12 | Sistem harus menampilkan ketersediaan slot per<br>lapangan per tanggal dengan status Tersedia,<br>Ditahan, Terpesan, atau Diblokir | W |
-| SRS-F-13 | Pelanggan dapat memilih satu atau lebih slot<br>berurutan pada satu lapangan dan tanggal | W |
-| SRS-F-14 | Sistem harus menghitung total biaya berdasarkan<br>tarif yang berlaku | W |
+| ID | Kebutuhan | Prioritas | Status |
+|---|---|---|---|
+| SRS-F-12 | Sistem harus menampilkan ketersediaan slot per<br>lapangan per tanggal dengan status Tersedia,<br>Ditahan, Terpesan, atau Diblokir | W | ✅ Diimplementasi — halaman jadwal publik |
+| SRS-F-13 | Pelanggan dapat memilih satu atau lebih slot<br>berurutan pada satu lapangan dan tanggal | W | ✅ Diimplementasi — pilih rentang jam berurutan |
+| SRS-F-14 | Sistem harus menghitung total biaya berdasarkan<br>tarif yang berlaku | W | ✅ Diimplementasi — `PricingCalculator` |
 
 Page 4 of 13
 
@@ -125,16 +165,20 @@ Page 4 of 13
 
 SRS - Sistem Informasi Booking Lapangan Futsal Terintegrasi Berbasis Web
 
-| ID | Kebutuhan | Prioritas |
-|---|---|---|
-| SRS-F-15 | Sistem harus mencegah double booking dengan<br>validasi ketersediaan pada saat konfirmasi<br>(transaksi atomik) | W |
-| SRS-F-16 | Sistem harus menolak pemesanan untuk waktu<br>yang sudah lewat | W |
-| SRS-F-17 | Sistem harus membuat kode booking unik dan<br>menahan slot selama batas waktu pembayaran<br>(default 30 menit) | W |
-| SRS-F-18 | Sistem harus mengubah status booking menjadi<br>Kedaluwarsa dan membuka slot kembali jika<br>pembayaran tidak diunggah sebelum batas waktu | W |
-| SRS-F-19 | Admin dapat menginput booking manual untuk<br>pelanggan walk-in atau via telepon | W |
-| SRS-F-20 | Pelanggan dapat melihat daftar dan detail riwayat<br>booking beserta statusnya | W |
-| SRS-F-21 | Pelanggan dapat membatalkan booking paling<br>lambat H-1 | P |
-| SRS-F-22 | Pelanggan dapat mengajukan reschedule ke slot<br>kosong paling lambat H-1 | P |
+| ID | Kebutuhan | Prioritas | Status |
+|---|---|---|---|
+| SRS-F-15 | Sistem harus mencegah double booking dengan<br>validasi ketersediaan pada saat konfirmasi<br>(transaksi atomik) | W | ✅ Diimplementasi — uji concurrency (TC-02, TC-03) |
+| SRS-F-16 | Sistem harus menolak pemesanan untuk waktu<br>yang sudah lewat | W | ✅ Diimplementasi — validasi tanggal & slot lampau |
+| SRS-F-17 | Sistem harus membuat kode booking unik dan<br>menahan slot selama batas waktu pembayaran<br>(default 30 menit) | W | ✅ Diimplementasi — kode `FB-YYMMDD-XXXX` + `expired_at` |
+| SRS-F-18 | Sistem harus mengubah status booking menjadi<br>Kedaluwarsa dan membuka slot kembali jika<br>pembayaran tidak dikonfirmasi sebelum batas waktu | W | ✅ Diimplementasi — `ExpiryTest` |
+| SRS-F-19 | Admin dapat menginput booking manual untuk<br>pelanggan walk-in atau via telepon | W | ⬜ Belum — kolom `sumber` sudah ada |
+| SRS-F-20 | Pelanggan dapat melihat daftar dan detail riwayat<br>booking beserta statusnya | W | ✅ Diimplementasi — daftar & detail riwayat |
+| SRS-F-21 | Pelanggan dapat membatalkan booking paling<br>lambat H-1 | P | ⬜ Belum |
+| SRS-F-22 | Pelanggan dapat mengajukan reschedule ke slot<br>kosong paling lambat H-1 | P | ⬜ Belum |
+
+**Status:** Sebagian — SRS-F-12…F-18 dan F-20 sudah diimplementasi (jadwal, booking,
+anti double booking, kedaluwarsa, riwayat). F-19 (walk-in), F-21 (pembatalan), dan
+F-22 (reschedule) belum diimplementasi.
 
 Page 5 of 13
 
@@ -143,28 +187,35 @@ Page 5 of 13
 SRS - Sistem Informasi Booking Lapangan Futsal Terintegrasi Berbasis Web
 3.4 Modul Pembayaran
 
-| ID | Kebutuhan | Prioritas |
-|---|---|---|
-| SRS-F-23 | Sistem harus menampilkan instruksi pembayaran<br>(rekening tujuan dan nominal) | W |
-| SRS-F-24 | Pelanggan dapat mengunggah bukti pembayaran<br>(JPG, PNG, atau PDF, maksimal 2 MB) | W |
-| SRS-F-25 | Admin dapat melihat bukti pembayaran lalu<br>menyetujui atau menolak disertai alasan | W |
-| SRS-F-26 | Sistem harus memperbarui status booking<br>otomatis sesuai hasil verifikasi | W |
-| SRS-F-27 | Sistem harus mencatat status pembayaran: Belum<br>Dibayar, Menunggu Verifikasi, Lunas, Ditolak,<br>Dikembalikan | W |
+| ID | Kebutuhan | Prioritas | Status |
+|---|---|---|---|
+| SRS-F-23 | Sistem harus menampilkan ringkasan tagihan dan<br>tombol konfirmasi pembayaran ke admin melalui<br>WhatsApp | W | ✅ Diimplementasi |
+| SRS-F-24 | Pelanggan dapat mengonfirmasi pembayaran ke<br>admin melalui WhatsApp dengan detail booking<br>terisi otomatis | W | ✅ Diimplementasi |
+| SRS-F-25 | Admin dapat melihat detail pembayaran lalu<br>menyetujui atau menolak disertai alasan | W | ✅ Diimplementasi — `AdminVerificationTest` |
+| SRS-F-26 | Sistem harus memperbarui status booking<br>otomatis sesuai hasil verifikasi | W | ✅ Diimplementasi |
+| SRS-F-27 | Sistem harus mencatat status pembayaran: Belum<br>Dibayar, Menunggu Verifikasi, Lunas, Ditolak,<br>Dikembalikan | W | ✅ Diimplementasi — enum<br>`PaymentStatus` (5 nilai) |
+
+**Status:** Diimplementasi — alur pembayaran manual: pelanggan menghubungi admin via
+WhatsApp, admin menyetujui atau menolak, status booking dan pembayaran diperbarui, lalu
+notifikasi dikirim. Tidak ada integrasi payment gateway.
 
 3.5 Modul Notifikasi
 
-| ID | Kebutuhan | Prioritas |
-|---|---|---|
-| SRS-F-28 | Sistem harus mengirim notifikasi (email dan/atau<br>dalam aplikasi) saat booking dibuat, dikonfirmasi,<br>ditolak, dibatalkan, atau akan kedaluwarsa | P |
-| SRS-F-29 | Sistem harus menyediakan bukti booking (e-ticket)<br>yang dapat dilihat dan dicetak | P |
+| ID | Kebutuhan | Prioritas | Status |
+|---|---|---|---|
+| SRS-F-28 | Sistem harus mengirim notifikasi (email dan/atau<br>dalam aplikasi) saat booking dibuat, dikonfirmasi,<br>ditolak, dibatalkan, atau akan kedaluwarsa | P | ✅ Diimplementasi — notifikasi in-app |
+| SRS-F-29 | Sistem harus menyediakan bukti booking (e-ticket)<br>yang dapat dilihat dan dicetak | P | ⬜ Belum (keputusan: tanpa QR, cetak via CSS) |
+
+**Status:** Sebagian — notifikasi in-app sudah berjalan; e-ticket yang dapat dicetak
+belum diimplementasi.
 
 3.6 Modul Dashboard dan Laporan
 
-| ID | Kebutuhan | Prioritas |
-|---|---|---|
-| SRS-F-30 | Admin dapat melihat dashboard berisi jumlah<br>booking hari ini, booking menunggu verifikasi,<br>pendapatan, dan okupansi lapangan | P |
-| SRS-F-31 | Admin dapat melihat jadwal harian dan mingguan<br>dalam bentuk kalender atau tabel | W |
-| SRS-F-32 | Admin dapat membuat laporan booking dan<br>pendapatan per periode (harian, bulanan, rentang<br>tanggal) | P |
+| ID | Kebutuhan | Prioritas | Status |
+|---|---|---|---|
+| SRS-F-30 | Admin dapat melihat dashboard berisi jumlah<br>booking hari ini, booking menunggu verifikasi,<br>pendapatan, dan okupansi lapangan | P | ✅ Diimplementasi — kartu statistik dashboard |
+| SRS-F-31 | Admin dapat melihat jadwal harian dan mingguan<br>dalam bentuk kalender atau tabel | W | 🟡 Sebagian — daftar booking admin; kalender belum |
+| SRS-F-32 | Admin dapat membuat laporan booking dan<br>pendapatan per periode (harian, bulanan, rentang<br>tanggal) | P | ⬜ Belum |
 
 Page 6 of 13
 
@@ -172,16 +223,19 @@ Page 6 of 13
 
 SRS - Sistem Informasi Booking Lapangan Futsal Terintegrasi Berbasis Web
 
-| ID | Kebutuhan | Prioritas |
-|---|---|---|
-| SRS-F-33 | Admin dapat mengekspor laporan ke PDF atau<br>Excel | O |
-| SRS-F-34 | Admin dapat mengelola data pelanggan (lihat, cari,<br>nonaktifkan) | P |
+| ID | Kebutuhan | Prioritas | Status |
+|---|---|---|---|
+| SRS-F-33 | Admin dapat mengekspor laporan ke PDF atau<br>Excel | O | ⬜ Belum |
+| SRS-F-34 | Admin dapat mengelola data pelanggan (lihat, cari,<br>nonaktifkan) | P | ⬜ Belum |
+
+**Status:** Sebagian — dashboard statistik dan daftar booking admin sudah ada; laporan
+periodik, ekspor, dan kelola pelanggan belum diimplementasi.
 
 3.7 Use Case
 
 | Aktor | Use Case |
 |---|---|
-| Pelanggan | UC-01 Registrasi; UC-02 Login; UC-03 Lihat jadwal;<br>UC-04 Booking lapangan; UC-05 Unggah bukti<br>bayar; UC-06 Lihat riwayat; UC-07 Batalkan<br>booking; UC-08 Reschedule |
+| Pelanggan | UC-01 Registrasi; UC-02 Login; UC-03 Lihat jadwal;<br>UC-04 Booking lapangan; UC-05 Konfirmasi<br>pembayaran via WhatsApp; UC-06 Lihat riwayat; UC-07 Batalkan<br>booking; UC-08 Reschedule |
 | Admin | UC-09 Kelola lapangan; UC-10 Kelola tarif dan<br>jadwal; UC-11 Blokir slot; UC-12 Verifikasi<br>pembayaran; UC-13 Input booking manual; UC-14<br>Kelola booking; UC-15 Lihat laporan; UC-16 Kelola<br>pelanggan |
 | Sistem | UC-17 Kedaluwarsakan booking otomatis; UC-18<br>Kirim notifikasi |
 
@@ -211,7 +265,7 @@ SRS - Sistem Informasi Booking Lapangan Futsal Terintegrasi Berbasis Web
 |---|---|
 | Aktor | Admin |
 | Prakondisi | Admin sudah login; terdapat booking berstatus<br>Menunggu Verifikasi |
-| Alur utama | 1. Admin membuka daftar pembayaran. 2. Admin<br>memilih booking dan melihat bukti transfer. 3.<br>Admin menyetujui. 4. Sistem mengubah status<br>booking menjadi Dikonfirmasi dan pembayaran<br>Lunas. 5. Sistem mengirim notifikasi ke pelanggan. |
+| Alur utama | 1. Admin membuka daftar pembayaran. 2. Admin<br>memilih booking dan melihat detail pembayaran. 3.<br>Admin menyetujui. 4. Sistem mengubah status<br>booking menjadi Dikonfirmasi dan pembayaran<br>Lunas. 5. Sistem mengirim notifikasi ke pelanggan. |
 | Alur alternatif | 3a. Admin menolak dengan alasan: status Ditolak,<br>slot dilepas, pelanggan diberi notifikasi. |
 | Pascakondisi | Status booking dan pembayaran diperbarui |
 
@@ -220,9 +274,8 @@ SRS - Sistem Informasi Booking Lapangan Futsal Terintegrasi Berbasis Web
 Desain responsif untuk layar desktop, tablet, dan ponsel.
 Navigasi konsisten; alur booking maksimal 4 langkah.
 Pesan kesalahan dan validasi ditampilkan jelas dalam Bahasa Indonesia.
-Halaman utama: Beranda, Daftar Lapangan, Jadwal, Booking, Riwayat, Profil
-(pelanggan); Dashboard, Lapangan, Tarif, Booking, Pembayaran, Pelanggan, Laporan
-(admin).
+Halaman utama: Beranda, Daftar Lapangan, Jadwal, Booking, Pembayaran, Riwayat,
+Notifikasi, Profil (pelanggan); Dashboard, Booking, Pembayaran, Lapangan, Jadwal (admin).
 4.2 Antarmuka Perangkat Keras
 Tidak ada perangkat keras khusus; sistem diakses melalui perangkat dengan browser.
 Page 8 of 13
@@ -251,7 +304,7 @@ melalui HTTP request (form atau JSON).
 | SRS-NF-03 | Keamanan | Kata sandi di-hash (misalnya bcrypt); seluruh<br>komunikasi melalui HTTPS |
 | SRS-NF-04 | Keamanan | Proteksi terhadap SQL Injection, XSS, dan CSRF |
 | SRS-NF-05 | Keamanan | Kontrol akses berbasis peran; sesi berakhir<br>otomatis setelah tidak aktif |
-| SRS-NF-06 | Keamanan | Validasi tipe dan ukuran file unggahan |
+| SRS-NF-06 | Keamanan | Validasi dan sanitasi seluruh input pengguna |
 | SRS-NF-07 | Keandalan | Ketersediaan sistem ≥ 99%; backup basis data<br>berkala (minimal mingguan) |
 | SRS-NF-08 | Integritas data | Transaksi basis data untuk menjamin tidak ada<br>double booking |
 | SRS-NF-09 | Usability | Pengguna baru dapat menyelesaikan booking<br>tanpa panduan dalam < 5 menit |
@@ -274,7 +327,7 @@ SRS - Sistem Informasi Booking Lapangan Futsal Terintegrasi Berbasis Web
 
 | Entitas | Atribut |
 |---|---|
-| users | id, nama, email, no_hp, password_hash, role<br>(pelanggan/admin/pemilik), status, created_at |
+| users | id, nama, email, no_hp, password_hash, role<br>(pelanggan/admin), status, created_at |
 | fields (lapangan) | id, nama, jenis_lantai, deskripsi, foto, status |
 | operating_hours | id, field_id, hari, jam_buka, jam_tutup |
 | pricing | id, field_id, tipe_hari (kerja/akhir pekan), jam_mulai,<br>jam_selesai, harga_per_jam |
@@ -319,7 +372,7 @@ Booking tidak dapat dibuat untuk waktu yang sudah lewat.
 | Unit testing | Validasi form, perhitungan harga, aturan slot |
 | Integration testing | Alur booking, pembayaran, dan status |
 | Concurrency testing | Dua pengguna memesan slot yang sama secara<br>bersamaan |
-| Security testing | Akses lintas peran, injeksi, unggah file berbahaya |
+| Security testing | Akses lintas peran, injeksi, XSS, CSRF |
 
 Page 11 of 13
 
@@ -339,7 +392,7 @@ Contoh Skenario Uji
 | TC-02 | Booking slot yang sudah terpesan | Ditolak dengan pesan slot tidak tersedia |
 | TC-03 | Dua pengguna memesan slot sama<br>bersamaan | Hanya satu yang berhasil |
 | TC-04 | Tidak bayar dalam 30 menit | Status Kedaluwarsa, slot terbuka |
-| TC-05 | Unggah file 5 MB | Ditolak karena melebihi batas |
+| TC-05 | Pelanggan mengonfirmasi pembayaran via WhatsApp | Pesan berisi detail booking terisi otomatis dan admin dapat memverifikasi |
 | TC-06 | Pelanggan membuka halaman admin | Akses ditolak |
 | TC-07 | Admin menyetujui pembayaran | Status Dikonfirmasi dan notifikasi<br>terkirim |
 

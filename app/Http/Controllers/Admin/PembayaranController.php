@@ -18,7 +18,8 @@ class PembayaranController extends Controller
     public function index(): View
     {
         $payments = Payment::whereHas('booking', function ($query): void {
-            $query->where('status', BookingStatus::MenungguVerifikasi);
+            // Menunggu pembayaran ikut tampil: pelanggan membayar lewat WhatsApp.
+            $query->whereIn('status', [BookingStatus::MenungguVerifikasi, BookingStatus::MenungguPembayaran]);
         })
             ->with(['booking.user', 'booking.field'])
             ->latest('id')
@@ -30,7 +31,7 @@ class PembayaranController extends Controller
     public function setujui(Request $request, Payment $payment): RedirectResponse
     {
         $booking = $payment->booking;
-        abort_unless($booking->status === BookingStatus::MenungguVerifikasi, 403);
+        abort_unless(in_array($booking->status, [BookingStatus::MenungguVerifikasi, BookingStatus::MenungguPembayaran], true), 403);
 
         BookingStateMachine::transisi($booking, BookingStatus::Dikonfirmasi, 'admin', $request->user()?->id);
         $payment->update([

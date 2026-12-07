@@ -15,7 +15,8 @@ class BookingStateMachine
     private const array MATRIKS = [
         'menunggu_pembayaran' => [
             'menunggu_verifikasi' => ['pelanggan', 'sistem'],
-            'dikonfirmasi' => ['sistem'],
+            // admin: pembayaran dikonfirmasi lewat WhatsApp tanpa unggah bukti.
+            'dikonfirmasi' => ['sistem', 'admin'],
             'kedaluwarsa' => ['sistem'],
             'dibatalkan' => ['pelanggan', 'admin'],
         ],

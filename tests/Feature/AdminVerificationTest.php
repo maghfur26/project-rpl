@@ -55,3 +55,26 @@ it('notifikasi_asing_403_dan_form_booking_terbuka_200', function () {           
     $f = Field::factory()->withOperatingHours()->create();
     $this->actingAs(User::factory()->create())->get('/booking/'.$f->id)->assertOk();
 });
+
+it('admin_mengonfirmasi_pembayaran_via_whatsapp_tanpa_bukti', function () {
+    $b = Booking::factory()->create(['status' => BookingStatus::MenungguPembayaran, 'expired_at' => now()->addMinutes(30)]);
+    $p = $b->payments()->latest('id')->first();
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->get(route('admin.pembayaran.index'))->assertSee($b->kode_booking);
+    $this->actingAs($admin)->post(route('admin.pembayaran.setujui', $p))->assertRedirect();
+
+    expect($b->fresh()->status)->toBe(BookingStatus::Dikonfirmasi)
+        ->and($b->fresh()->expired_at)->toBeNull()
+        ->and($p->fresh()->status)->toBe(PaymentStatus::Lunas);
+});
+
+it('halaman_pembayaran_mengarah_ke_whatsapp_admin', function () {
+    config(['kontak.whatsapp' => '081234567890']);
+    $b = Booking::factory()->create(['status' => BookingStatus::MenungguPembayaran, 'expired_at' => now()->addMinutes(30)]);
+
+    $this->actingAs($b->user)->get(route('pembayaran.show', $b))
+        ->assertOk()
+        ->assertSee('https://wa.me/6281234567890?text=', false)
+        ->assertSee($b->kode_booking);
+});

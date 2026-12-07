@@ -15,8 +15,17 @@ class ExampleTest extends TestCase
         $this->get('/')->assertOk();
     }
 
-    public function test_authenticated_user_can_open_dashboard(): void
+    public function test_authenticated_user_dashboard_redirects_to_home(): void
     {
-        $this->actingAs(User::factory()->create())->get('/dashboard')->assertOk();
+        $this->actingAs(User::factory()->create())
+            ->get('/dashboard')
+            ->assertRedirect(route('beranda'));
+    }
+
+    public function test_admin_dashboard_route_redirects_to_admin_dashboard(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/dashboard')
+            ->assertRedirect(route('admin.dashboard'));
     }
 }

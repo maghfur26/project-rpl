@@ -1,35 +1,36 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Daftar Lapangan') }}
-        </h2>
-    </x-slot>
+    <x-slot name="title">Daftar lapangan</x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6">
-                    @forelse ($fields as $lapangan)
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 {{ $loop->last ? '' : 'border-b border-gray-200 pb-6 mb-6' }}">
-                            <div>
-                                <h3 class="text-lg font-semibold text-gray-900">{{ $lapangan->nama }}</h3>
-                                <p class="mt-1 text-sm text-gray-500">{{ $lapangan->jenis_lantai }}</p>
-                                <p class="mt-2 text-sm text-gray-600">{{ $lapangan->deskripsi }}</p>
-                            </div>
-                            <div class="flex gap-2 shrink-0">
-                                <a href="{{ route('lapangan.show', $lapangan->id) }}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                    {{ __('Detail') }}
-                                </a>
-                                <a href="{{ route('jadwal.show', ['field' => $lapangan->id]) }}" class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                    {{ __('Lihat Jadwal') }}
-                                </a>
-                            </div>
-                        </div>
-                    @empty
-                        <p class="text-gray-500">{{ __('Belum ada lapangan aktif.') }}</p>
-                    @endforelse
-                </div>
+    @php
+        $jenisList = $fields->pluck('jenis_lantai')->filter()->unique()->values();
+    @endphp
+
+    <x-page-header
+        eyebrow="Lapangan"
+        :title="__('Daftar Lapangan')"
+        description="Semua lapangan aktif yang bisa kamu booking sekarang — pilih yang cocok dengan gaya mainmu."
+    />
+
+    <div x-data="{ jenis: 'semua' }" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        @if ($jenisList->count() > 1)
+            <div class="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter jenis lantai">
+                <button type="button" class="chip" :class="jenis === 'semua' && 'chip-active'" @click="jenis = 'semua'" :aria-pressed="(jenis === 'semua').toString()">
+                    Semua <span class="rounded-full bg-black/10 px-2 text-xs">{{ $fields->count() }}</span>
+                </button>
+                @foreach ($jenisList as $jenis)
+                    <button type="button" class="chip capitalize" data-jenis="{{ $jenis }}" :class="jenis === $el.dataset.jenis && 'chip-active'" @click="jenis = $el.dataset.jenis" :aria-pressed="(jenis === $el.dataset.jenis).toString()">
+                        {{ $jenis }} <span class="rounded-full bg-black/10 px-2 text-xs">{{ $fields->where('jenis_lantai', $jenis)->count() }}</span>
+                    </button>
+                @endforeach
             </div>
+        @endif
+
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            @forelse ($fields as $lapangan)
+                <x-lapangan-card :lapangan="$lapangan" data-jenis="{{ $lapangan->jenis_lantai }}" x-show="jenis === 'semua' || jenis === $el.dataset.jenis" x-transition.opacity />
+            @empty
+                <x-empty-state class="col-span-full" :title="__('Belum ada lapangan aktif')" description="Lapangan yang dibuka admin akan tampil di sini." />
+            @endforelse
         </div>
     </div>
 </x-app-layout>

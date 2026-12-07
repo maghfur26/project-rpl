@@ -1,3 +1,138 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-slate-50 font-sans text-slate-800 antialiased;
+    }
+
+    /* Judul bergaya papan skor: huruf kapital rapat (Barlow Condensed). */
+    h1,
+    h2,
+    h3,
+    h4 {
+        @apply font-display font-bold uppercase tracking-wide;
+    }
+
+    ::selection {
+        @apply bg-accent text-pitch-950;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@layer components {
+    /* ---- Tombol ---- */
+    .btn-primary {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm shadow-brand-900/20 transition duration-200 hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 active:bg-brand-800 disabled:pointer-events-none disabled:opacity-50;
+    }
+
+    /* Ajakan utama di atas permukaan gelap (hero, CTA). */
+    .btn-lime {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-extrabold text-pitch-950 shadow-glow transition duration-200 hover:-translate-y-0.5 hover:bg-lime-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-pitch-900 active:translate-y-0;
+    }
+
+    .btn-outline-light {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-bold text-white backdrop-blur transition duration-200 hover:border-white/40 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-pitch-900;
+    }
+
+    .btn-secondary {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition duration-200 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
+    }
+
+    .btn-ghost {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-slate-600 transition duration-200 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2;
+    }
+
+    .btn-icon {
+        @apply inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition duration-200 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+    }
+
+    /* ---- Kartu & badge ---- */
+    .card {
+        @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/5;
+    }
+
+    .card-hover {
+        @apply transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-900/10;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold;
+    }
+
+    /* Label kecil di atas judul seksi. */
+    .eyebrow {
+        @apply inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-600;
+    }
+
+    /* Pil filter (jenis lantai, status, tanggal). */
+    .chip {
+        @apply inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition duration-200 hover:border-brand-300 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+    }
+
+    .chip-active {
+        @apply border-brand-600 bg-brand-600 text-white shadow-sm shadow-brand-900/20 hover:border-brand-700 hover:text-white;
+    }
+
+    /* ---- Form ---- */
+    .field-label {
+        @apply block text-sm font-semibold text-slate-700;
+    }
+
+    .field-input {
+        @apply block w-full rounded-xl border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-brand-500 focus:ring-brand-500;
+    }
+
+    .link {
+        @apply font-semibold text-brand-700 underline-offset-4 transition hover:text-brand-800 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+    }
+
+    /* ---- Tipografi seksi ---- */
+    .section-title {
+        @apply font-display text-4xl font-bold uppercase tracking-wide text-slate-900 sm:text-5xl;
+    }
+
+    .stat-value {
+        @apply font-display text-4xl font-bold tracking-wide text-slate-900;
+    }
+
+    /* ---- Permukaan lapangan ---- */
+    /* Permukaan gelap dengan pola potongan rumput bergaris. */
+    .surface-pitch {
+        @apply relative isolate overflow-hidden bg-pitch-900 text-white;
+        background-image:
+            radial-gradient(120% 80% at 85% 0%, rgba(163, 230, 53, 0.16) 0%, transparent 55%),
+            radial-gradient(90% 70% at 0% 100%, rgba(22, 168, 90, 0.35) 0%, transparent 60%),
+            repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 72px, transparent 72px 144px);
+    }
+
+    /* Garis lapangan (lingkaran tengah + garis tengah) sebagai dekorasi. */
+    .pitch-lines {
+        @apply pointer-events-none absolute inset-0 -z-10;
+        background-image:
+            radial-gradient(circle at 50% 50%, transparent 0 118px, rgba(255, 255, 255, 0.07) 119px 121px, transparent 122px),
+            linear-gradient(90deg, transparent calc(50% - 1px), rgba(255, 255, 255, 0.07) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+    }
+}

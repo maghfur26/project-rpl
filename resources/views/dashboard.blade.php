@@ -1,16 +1,15 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
+        <h2 class="font-display text-3xl tracking-wide text-slate-900 sm:text-4xl">{{ __('Dashboard') }}</h2>
+        <p class="mt-2 text-slate-600">{{ __('Selamat datang kembali.') }}</p>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    {{ __("You're logged in!") }}
-                </div>
+    <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+        <div class="card p-6 sm:p-8">
+            <p class="text-slate-700">{{ __("Kamu sudah masuk ke FutsalBook.") }}</p>
+            <div class="mt-6 flex flex-wrap gap-3">
+                <a href="{{ route('jadwal.show') }}" class="btn-primary">{{ __('Cek Jadwal') }}</a>
+                <a href="{{ route('lapangan.index') }}" class="btn-secondary">{{ __('Lihat Lapangan') }}</a>
             </div>
         </div>
     </div>
